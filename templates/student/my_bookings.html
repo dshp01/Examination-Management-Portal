@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}My Bookings &amp; History{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="h3 mb-0 fw-bold"><i class="bi bi-bookmark-check text-primary me-2"></i>My Bookings &amp; Examination History</h2>
+        <span class="text-muted">Track your booked examination slots, cancellation deadlines, and completion records</span>
+    </div>
+    <a href="{{ url_for('student.exams') }}" class="btn btn-primary fw-bold">
+        <i class="bi bi-plus-circle me-1"></i> Book New Examination
+    </a>
+</div>
+
+<!-- Bookings Table -->
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Examination &amp; Course</th>
+                    <th>Scheduled Slot</th>
+                    <th>Examiner</th>
+                    <th>Venue / Meeting Link</th>
+                    <th>Booking Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                {% set can_cancel = (b.status == 'Booked' and today <= b.examination.booking_end) %}
+                <tr>
+                    <td><code>#BK-{{ b.id }}</code></td>
+                    <td>
+                        <span class="badge bg-light text-dark border me-1">{{ b.examination.course.code }}</span>
+                        <strong>{{ b.examination.name }}</strong>
+                        <div class="small text-muted">Booked on {{ b.booking_date.strftime('%d-%m-%Y %H:%M') }}</div>
+                    </td>
+                    <td>
+                        <div><i class="bi bi-calendar3 me-1 text-muted"></i><strong>{{ b.slot.slot_date.strftime('%d-%m-%Y') }}</strong></div>
+                        <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ b.slot.start_time.strftime('%H:%M') }} &ndash; {{ b.slot.end_time.strftime('%H:%M') }}</small>
+                    </td>
+                    <td>
+                        <div class="fw-bold">{{ b.slot.examiner.name }}</div>
+                        <small class="text-muted">{{ b.slot.examiner.department or 'Faculty' }}</small>
+                    </td>
+                    <td><small class="text-muted">{{ b.slot.venue }}</small></td>
+                    <td>
+                        {% if b.status == 'Booked' %}
+                            <span class="badge bg-success">Confirmed Booked</span>
+                        {% elif b.status == 'Completed' %}
+                            <span class="badge bg-primary">Completed</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Cancelled</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        {% if can_cancel %}
+                            <form action="{{ url_for('student.cancel_booking', booking_id=b.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to cancel this slot booking? The seat will be released for other students.');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-x-circle me-1"></i> Cancel Booking
+                                </button>
+                            </form>
+                        {% elif b.status == 'Completed' and b.evaluation %}
+                            <a href="{{ url_for('student.scorecard', evaluation_id=b.evaluation.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-file-earmark-text me-1"></i> View Scorecard
+                            </a>
+                        {% elif b.status == 'Booked' and today > b.examination.booking_end %}
+                            <span class="badge bg-light text-muted border">Deadline Passed</span>
+                        {% else %}
+                            <span class="text-muted small">-</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        You have not made any examination bookings yet. Browse available examinations to book your slot.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

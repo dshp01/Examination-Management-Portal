@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results for "{{ q }}"{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="h3 mb-0 fw-bold"><i class="bi bi-search text-primary me-2"></i>Global Search Results</h2>
+    <span class="text-muted">Search query: <strong>"{{ q }}"</strong></span>
+</div>
+
+<div class="row g-4">
+    <!-- Students Matches -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-people text-primary me-2"></i>Students ({{ students|length }})</span>
+                <a href="{{ url_for('admin.students', search=q) }}" class="btn btn-xs btn-outline-primary small">View In Students</a>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for st in students %}
+                <div class="list-group-item">
+                    <div class="fw-bold">{{ st.name }} <small class="text-muted">({{ st.roll_number or 'No Roll No' }})</small></div>
+                    <small class="text-muted">{{ st.email }} &bull; Department: {{ st.department or 'N/A' }}</small>
+                </div>
+                {% else %}
+                <div class="p-3 text-muted small">No students matched.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Examiners Matches -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-person-badge text-warning me-2"></i>Examiners ({{ examiners|length }})</span>
+                <a href="{{ url_for('admin.examiners') }}" class="btn btn-xs btn-outline-warning small">View In Examiners</a>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for ex in examiners %}
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-bold">{{ ex.name }}</div>
+                        <small class="text-muted">{{ ex.email }} &bull; {{ ex.department or 'N/A' }}</small>
+                    </div>
+                    <span class="badge {% if ex.status == 'approved' %}bg-success{% elif ex.status == 'pending' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ ex.status }}</span>
+                </div>
+                {% else %}
+                <div class="p-3 text-muted small">No examiners matched.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Examinations Matches -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-calendar-check text-success me-2"></i>Examinations ({{ exams|length }})</span>
+                <a href="{{ url_for('admin.exams', search=q) }}" class="btn btn-xs btn-outline-success small">View In Exams</a>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for exam in exams %}
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge bg-light text-dark border">{{ exam.course.code }}</span>
+                        <strong>{{ exam.name }}</strong>
+                        <div class="small text-muted">{{ exam.exam_type }} &bull; Max: {{ exam.maximum_marks }}</div>
+                    </div>
+                    <span class="badge bg-secondary">{{ exam.status }}</span>
+                </div>
+                {% else %}
+                <div class="p-3 text-muted small">No examinations matched.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Courses Matches -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-journal-text text-info me-2"></i>Courses ({{ courses|length }})</span>
+                <a href="{{ url_for('admin.courses', search=q) }}" class="btn btn-xs btn-outline-info small">View In Courses</a>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for c in courses %}
+                <div class="list-group-item">
+                    <span class="badge bg-primary">{{ c.code }}</span>
+                    <strong>{{ c.name }}</strong>
+                    <div class="small text-muted">{{ c.description or 'No description' }}</div>
+                </div>
+                {% else %}
+                <div class="p-3 text-muted small">No courses matched.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

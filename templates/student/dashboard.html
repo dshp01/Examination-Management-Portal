@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="h3 mb-0 fw-bold"><i class="bi bi-mortarboard-fill text-primary me-2"></i>Student Portal Dashboard</h2>
+        <span class="text-muted">Welcome, <strong>{{ current_user.name }}</strong> (Roll No: {{ current_user.roll_number or 'Not set' }})</span>
+    </div>
+    <div>
+        <a href="{{ url_for('student.exams') }}" class="btn btn-primary fw-bold">
+            <i class="bi bi-search me-1"></i> Browse &amp; Book Examinations
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-md-3">
+        <div class="card card-hover border-start border-primary border-4 p-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small text-uppercase fw-bold">Available Exams</span>
+                    <h3 class="fw-bold mb-0 text-primary">{{ available_exams|length }}</h3>
+                </div>
+                <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-journal-bookmark-fill"></i></div>
+            </div>
+            <a href="{{ url_for('student.exams') }}" class="small text-decoration-none mt-2 d-inline-block">View available &rarr;</a>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="card card-hover border-start border-success border-4 p-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small text-uppercase fw-bold">Active Bookings</span>
+                    <h3 class="fw-bold mb-0 text-success">{{ active_bookings|length }}</h3>
+                </div>
+                <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-bookmark-check-fill"></i></div>
+            </div>
+            <a href="{{ url_for('student.my_bookings') }}" class="small text-decoration-none mt-2 d-inline-block">Manage bookings &rarr;</a>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="card card-hover border-start border-warning border-4 p-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small text-uppercase fw-bold">Published Results</span>
+                    <h3 class="fw-bold mb-0 text-warning">{{ evaluations|length }}</h3>
+                </div>
+                <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-award-fill"></i></div>
+            </div>
+            <a href="{{ url_for('student.results') }}" class="small text-decoration-none mt-2 d-inline-block">View scorecards &rarr;</a>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="card card-hover border-start border-info border-4 p-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small text-uppercase fw-bold">Program</span>
+                    <h5 class="fw-bold mb-0 text-truncate text-info">{{ current_user.department or 'BS Degree' }}</h5>
+                </div>
+                <div class="stat-icon bg-info-subtle text-info"><i class="bi bi-person-fill"></i></div>
+            </div>
+            <a href="{{ url_for('student.profile') }}" class="small text-decoration-none mt-2 d-inline-block">Edit profile &rarr;</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-calendar-check text-success me-2"></i>Upcoming Booked Examinations</h5>
+                <a href="{{ url_for('student.my_bookings') }}" class="btn btn-sm btn-outline-success">All Bookings</a>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for b in active_bookings %}
+                <div class="list-group-item p-3">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="badge bg-light text-dark border me-1">{{ b.examination.course.code }}</span>
+                            <span class="fw-bold fs-6">{{ b.examination.name }}</span>
+                            <div class="text-muted small mt-1">
+                                <i class="bi bi-calendar3 me-1"></i><strong>{{ b.slot.slot_date.strftime('%A, %d %B %Y') }}</strong>
+                            </div>
+                            <div class="text-muted small">
+                                <i class="bi bi-clock me-1"></i>{{ b.slot.start_time.strftime('%H:%M') }} &ndash; {{ b.slot.end_time.strftime('%H:%M') }}
+                                &bull; <i class="bi bi-person me-1"></i>Examiner: {{ b.slot.examiner.name }}
+                            </div>
+                            <div class="small text-primary mt-1">
+                                <i class="bi bi-geo-alt me-1"></i>{{ b.slot.venue }}
+                            </div>
+                        </div>
+                        <span class="badge bg-success">Confirmed</span>
+                    </div>
+                </div>
+                {% else %}
+                <div class="p-4 text-center text-muted">
+                    <i class="bi bi-calendar-x fs-2 d-block mb-2"></i>
+                    No upcoming examination slots booked. Browse available examinations to book your slot.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-award text-warning me-2"></i>Published Results &amp; Feedback</h5>
+                <a href="{{ url_for('student.results') }}" class="btn btn-sm btn-outline-warning">View All</a>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for eval in evaluations[:4] %}
+                <div class="list-group-item p-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge bg-light text-dark border me-1">{{ eval.examination.course.code }}</span>
+                        <strong>{{ eval.examination.name }}</strong>
+                        <div class="small text-muted mt-1">
+                            Evaluated by {{ eval.examiner.name }} on {{ eval.evaluated_at.strftime('%d-%m-%Y') }}
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <div class="fw-bold fs-5 text-success">{{ eval.total_marks_obtained }} / {{ eval.maximum_marks }}</div>
+                        <a href="{{ url_for('student.scorecard', evaluation_id=eval.id) }}" class="btn btn-xs btn-outline-primary small py-0 px-2 mt-1">
+                            <i class="bi bi-file-earmark-text"></i> Scorecard
+                        </a>
+                    </div>
+                </div>
+                {% else %}
+                <div class="p-4 text-center text-muted">
+                    <i class="bi bi-clipboard-x fs-2 d-block mb-2"></i>
+                    No examination results published yet. Scores will appear here once your examiner submits the evaluation.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

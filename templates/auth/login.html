@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center pt-3 pb-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white text-center py-3">
+                <h4 class="mb-0"><i class="bi bi-box-arrow-in-right me-2 text-warning"></i>Portal Login</h4>
+                <small class="text-light">Access Admin, Examiner, or Student Account</small>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('auth.login') }}">
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-bold">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="name@example.com" required autofocus>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label fw-bold">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password" required>
+                        </div>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                        <label class="form-check-label" for="remember">Remember me</label>
+                    </div>
+                    <div class="d-grid mb-3">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                        </button>
+                    </div>
+                </form>
+
+                <hr>
+
+                <div class="alert alert-light border small mb-0">
+                    <strong class="d-block mb-1 text-primary"><i class="bi bi-info-circle-fill me-1"></i> Default Login Accounts:</strong>
+                    <ul class="mb-0 ps-3">
+                        <li><strong>Admin:</strong> <code>admin@portal.com</code> / <code>admin123</code></li>
+                        <li><strong>Examiner:</strong> <code>rajesh@portal.com</code> / <code>examiner123</code></li>
+                        <li><strong>Student:</strong> <code>harsh@student.portal.com</code> / <code>student123</code></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card-footer bg-light text-center py-3">
+                <span class="text-muted">Need an account?</span><br>
+                <a href="{{ url_for('auth.register_student') }}" class="btn btn-sm btn-outline-primary mt-1 me-1">Register as Student</a>
+                <a href="{{ url_for('auth.register_examiner') }}" class="btn btn-sm btn-outline-secondary mt-1">Register as Examiner</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

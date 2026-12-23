@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}My Examination Slots{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="h3 mb-0 fw-bold"><i class="bi bi-clock-history text-warning me-2"></i>My Examination Slots</h2>
+        <span class="text-muted">Manage your examination availability slots for student bookings</span>
+    </div>
+    <a href="{{ url_for('examiner.slot_new') }}" class="btn btn-warning text-dark fw-bold">
+        <i class="bi bi-plus-circle me-1"></i> Create New Slot
+    </a>
+</div>
+
+<!-- Slots Table -->
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Slot ID</th>
+                    <th>Examination</th>
+                    <th>Date &amp; Time</th>
+                    <th>Capacity</th>
+                    <th>Venue / Meeting Link</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for slot in slots %}
+                {% set has_bookings = (slot.bookings|selectattr('status', 'ne', 'Cancelled')|list|length > 0) %}
+                <tr>
+                    <td><code>#SLOT-{{ slot.id }}</code></td>
+                    <td>
+                        <span class="badge bg-light text-dark border">{{ slot.examination.course.code }}</span>
+                        <div class="fw-bold">{{ slot.examination.name }}</div>
+                    </td>
+                    <td>
+                        <div><i class="bi bi-calendar3 me-1 text-muted"></i><strong>{{ slot.slot_date.strftime('%d-%m-%Y') }}</strong></div>
+                        <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ slot.start_time.strftime('%H:%M') }} &ndash; {{ slot.end_time.strftime('%H:%M') }}</small>
+                    </td>
+                    <td>
+                        <span class="badge bg-light text-dark border">
+                            {{ slot.available_seats }} / {{ slot.max_capacity }} seats left
+                        </span>
+                    </td>
+                    <td><small class="text-muted">{{ slot.venue }}</small></td>
+                    <td>
+                        {% if slot.status == 'Available' %}
+                            <span class="badge bg-success">Available</span>
+                        {% elif slot.status == 'Full' %}
+                            <span class="badge bg-danger">Full</span>
+                        {% elif slot.status == 'Completed' %}
+                            <span class="badge bg-primary">Completed</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Cancelled</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        {% if not has_bookings %}
+                            <a href="{{ url_for('examiner.slot_edit', id=slot.id) }}" class="btn btn-sm btn-outline-secondary me-1" title="Edit Slot"><i class="bi bi-pencil"></i></a>
+                            <form action="{{ url_for('examiner.slot_delete', id=slot.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this slot?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Slot"><i class="bi bi-trash"></i></button>
+                            </form>
+                        {% else %}
+                            <span class="badge bg-light text-muted border" title="Slots with booked students cannot be edited or deleted">Booked (Locked)</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        You have not created any examination slots yet. Click "Create New Slot" above to get started.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Student Registration{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center pt-3 pb-5">
+    <div class="col-md-7 col-lg-6">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white text-center py-3">
+                <h4 class="mb-0"><i class="bi bi-mortarboard me-2 text-warning"></i>Student Self-Registration</h4>
+                <small class="text-light">Register to view upcoming examinations and book exam slots</small>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('auth.register_student') }}">
+                    <div class="mb-3">
+                        <label for="name" class="form-label fw-bold">Full Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" name="name" placeholder="e.g. Harsh Vardhan" required autofocus>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="roll_number" class="form-label fw-bold">Roll / Student ID <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="roll_number" name="roll_number" placeholder="e.g. 24F1001234" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="department" class="form-label fw-bold">Program / Department</label>
+                            <input type="text" class="form-control" id="department" name="department" placeholder="e.g. BS Data Science">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label fw-bold">Email Address <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="student@onlinedegree.iitm.ac.in" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label fw-bold">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone" name="phone" placeholder="9876543210">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="password" class="form-label fw-bold">Password <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" id="password" name="password" placeholder="At least 6 characters" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="confirm_password" class="form-label fw-bold">Confirm Password <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" id="confirm_password" name="confirm_password" placeholder="Re-enter password" required>
+                        </div>
+                    </div>
+
+                    <div class="d-grid mt-2 mb-3">
+                        <button type="submit" class="btn btn-primary btn-lg fw-bold">
+                            <i class="bi bi-person-check-fill me-1"></i> Register Student Account
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer bg-light text-center py-3">
+                <span class="text-muted">Already registered?</span>
+                <a href="{{ url_for('auth.login') }}" class="ms-1 fw-bold">Sign In here</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

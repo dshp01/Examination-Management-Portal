@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Examination Scorecard - {{ evaluation.examination.name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+            <a href="{{ url_for('student.results') }}" class="btn btn-outline-secondary">
+                &larr; Back to Results
+            </a>
+            <button onclick="window.print()" class="btn btn-primary fw-bold">
+                <i class="bi bi-printer me-1"></i> Print / Download PDF Scorecard
+            </button>
+        </div>
+
+        <div class="card shadow p-4 p-md-5 bg-white border">
+            <div class="text-center border-bottom pb-4 mb-4 scorecard-header">
+                <div class="d-flex justify-content-center align-items-center mb-2">
+                    <i class="bi bi-mortarboard-fill text-warning fs-2 me-2"></i>
+                    <h3 class="fw-bold mb-0 text-dark">EXAMINATION MANAGEMENT PORTAL</h3>
+                </div>
+                <h5 class="text-primary fw-bold text-uppercase tracking-wide mb-1">Official Examination Scorecard</h5>
+                <small class="text-muted">Institutional Examination Cell &bull; Student Records</small>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-6 border-end">
+                    <h6 class="fw-bold text-secondary text-uppercase small mb-2">Student Information</h6>
+                    <table class="table table-sm table-borderless mb-0">
+                        <tr>
+                            <td class="text-muted" style="width: 130px;">Student Name:</td>
+                            <td class="fw-bold">{{ evaluation.student.name }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Roll Number:</td>
+                            <td class="fw-bold text-primary">{{ evaluation.student.roll_number or 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Department:</td>
+                            <td>{{ evaluation.student.department or 'General' }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Student Email:</td>
+                            <td>{{ evaluation.student.email }}</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6 ps-md-4 mt-3 mt-md-0">
+                    <h6 class="fw-bold text-secondary text-uppercase small mb-2">Examination Details</h6>
+                    <table class="table table-sm table-borderless mb-0">
+                        <tr>
+                            <td class="text-muted" style="width: 140px;">Course:</td>
+                            <td class="fw-bold">{{ evaluation.examination.course.code }} &ndash; {{ evaluation.examination.course.name }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Examination:</td>
+                            <td class="fw-bold">{{ evaluation.examination.name }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Exam Type:</td>
+                            <td><span class="badge bg-light text-dark border">{{ evaluation.examination.exam_type }}</span></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Evaluation Date:</td>
+                            <td>{{ evaluation.evaluated_at.strftime('%d %B %Y') }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <h6 class="fw-bold text-secondary text-uppercase small mb-2">Evaluation Rubrics &amp; Marks Breakdown</h6>
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Criterion Name</th>
+                            <th class="text-center" style="width: 110px;">Max Marks</th>
+                            <th class="text-center" style="width: 110px;">Weightage</th>
+                            <th class="text-center" style="width: 130px;">Marks Awarded</th>
+                            <th>Examiner Comments</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for score in evaluation.rubric_scores %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td class="fw-bold">{{ score.rubric.criterion_name }}</td>
+                            <td class="text-center">{{ score.rubric.max_marks }}</td>
+                            <td class="text-center">{{ score.rubric.weightage }}%</td>
+                            <td class="text-center fw-bold text-success">{{ score.marks_obtained }}</td>
+                            <td class="small text-muted">{{ score.comments or '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="table-light fw-bold">
+                        <tr>
+                            <td colspan="2" class="text-end">Total Score:</td>
+                            <td class="text-center">{{ evaluation.maximum_marks }}</td>
+                            <td class="text-center">100%</td>
+                            <td class="text-center fs-5 text-success">{{ evaluation.total_marks_obtained }}</td>
+                            <td>
+                                Percentage: <span class="badge bg-primary fs-6">{{ evaluation.percentage }}%</span>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="card bg-light border-0 mb-4 p-3">
+                <h6 class="fw-bold text-secondary small text-uppercase mb-2"><i class="bi bi-chat-left-quote me-1"></i> Examiner Remarks &amp; Feedback:</h6>
+                <p class="mb-0 text-dark fst-italic">"{{ evaluation.remarks or 'No remarks recorded.' }}"</p>
+            </div>
+
+            <div class="row pt-4 mt-3 border-top">
+                <div class="col-6">
+                    <small class="text-muted d-block">Status:</small>
+                    <span class="badge bg-success px-3 py-2 fs-6"><i class="bi bi-patch-check-fill me-1"></i>Official &amp; Verified</span>
+                </div>
+                <div class="col-6 text-end">
+                    <small class="text-muted d-block">Evaluated by Faculty Examiner:</small>
+                    <span class="fw-bold fs-6 text-dark">{{ evaluation.examiner.name }}</span>
+                    <div class="small text-muted">{{ evaluation.examiner.department or 'Department Faculty' }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

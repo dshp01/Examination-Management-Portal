@@ -1,0 +1,449 @@
+openapi: 3.0.3
+info:
+  title: Examination Management Portal (EMP) REST API
+  description: RESTful API for managing courses, examinations, rubrics, examination slots, student bookings, examiners, and evaluation records.
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:5000/api
+    description: Local Development Server
+
+paths:
+  /courses:
+    get:
+      summary: Retrieve all courses
+      responses:
+        '200':
+          description: A list of courses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Course'
+    post:
+      summary: Create a new course
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - code
+                - name
+              properties:
+                code:
+                  type: string
+                  example: CS101
+                name:
+                  type: string
+                  example: Modern Application Development I
+                description:
+                  type: string
+                  example: Web app development using Flask and SQLite.
+                status:
+                  type: string
+                  enum: [Active, Inactive]
+                  default: Active
+      responses:
+        '201':
+          description: Course created successfully
+        '400':
+          description: Missing required fields
+        '409':
+          description: Course code already exists
+
+  /courses/{id}:
+    get:
+      summary: Retrieve a single course with associated examinations
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Course details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseDetail'
+        '404':
+          description: Course not found
+
+  /examinations:
+    get:
+      summary: Retrieve all examinations
+      parameters:
+        - name: course_id
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A list of examinations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Examination'
+    post:
+      summary: Create a new examination
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExaminationInput'
+      responses:
+        '201':
+          description: Examination created
+        '400':
+          description: Invalid input
+
+  /examinations/{id}:
+    get:
+      summary: Retrieve an examination with rubrics and course info
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Examination details
+        '404':
+          description: Examination not found
+
+  /examinations/{id}/rubrics:
+    get:
+      summary: Retrieve rubrics for a specific examination
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: List of rubric criteria
+    post:
+      summary: Add a rubric criterion to an examination
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RubricInput'
+      responses:
+        '201':
+          description: Rubric criterion added
+
+  /slots:
+    get:
+      summary: Retrieve examination slots
+      parameters:
+        - name: exam_id
+          in: query
+          schema:
+            type: integer
+        - name: examiner_id
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of slots
+    post:
+      summary: Create an examination slot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SlotInput'
+      responses:
+        '201':
+          description: Slot created
+
+  /slots/{id}:
+    get:
+      summary: Retrieve a single slot
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Slot details
+        '404':
+          description: Slot not found
+
+  /bookings:
+    get:
+      summary: Retrieve bookings
+      parameters:
+        - name: student_id
+          in: query
+          schema:
+            type: integer
+        - name: exam_id
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of bookings
+    post:
+      summary: Book an examination slot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - student_id
+                - slot_id
+              properties:
+                student_id:
+                  type: integer
+                slot_id:
+                  type: integer
+                notes:
+                  type: string
+      responses:
+        '201':
+          description: Booking confirmed
+        '400':
+          description: Slot full or invalid IDs
+        '409':
+          description: Duplicate booking prevented
+
+  /bookings/{id}:
+    get:
+      summary: Retrieve a single booking
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Booking details
+    delete:
+      summary: Cancel a booking
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Booking cancelled and seat released
+        '400':
+          description: Booking is not in active booked state
+
+  /examiners:
+    get:
+      summary: Retrieve all approved faculty examiners
+      responses:
+        '200':
+          description: List of approved examiners
+
+  /students:
+    get:
+      summary: Retrieve all registered students
+      responses:
+        '200':
+          description: List of registered students
+
+  /stats:
+    get:
+      summary: Get system overview statistics
+      responses:
+        '200':
+          description: Total counts for courses, exams, examiners, students, slots, and bookings
+
+components:
+  schemas:
+    Course:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    CourseDetail:
+      allOf:
+        - $ref: '#/components/schemas/Course'
+        - type: object
+          properties:
+            examinations:
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  name:
+                    type: string
+                  exam_type:
+                    type: string
+                  status:
+                    type: string
+
+    Examination:
+      type: object
+      properties:
+        id:
+          type: integer
+        course_id:
+          type: integer
+        course_code:
+          type: string
+        name:
+          type: string
+        exam_type:
+          type: string
+        duration_minutes:
+          type: integer
+        maximum_marks:
+          type: integer
+        slot_creation_start:
+          type: string
+          format: date
+        slot_creation_end:
+          type: string
+          format: date
+        booking_start:
+          type: string
+          format: date
+        booking_end:
+          type: string
+          format: date
+        status:
+          type: string
+
+    ExaminationInput:
+      type: object
+      required:
+        - course_id
+        - name
+        - slot_creation_start
+        - slot_creation_end
+        - booking_start
+        - booking_end
+      properties:
+        course_id:
+          type: integer
+        name:
+          type: string
+        exam_type:
+          type: string
+          enum: [Viva, Practical, Project Demo, Assessment]
+          default: Viva
+        duration_minutes:
+          type: integer
+          default: 30
+        maximum_marks:
+          type: integer
+          default: 100
+        slot_creation_start:
+          type: string
+          format: date
+        slot_creation_end:
+          type: string
+          format: date
+        booking_start:
+          type: string
+          format: date
+        booking_end:
+          type: string
+          format: date
+        status:
+          type: string
+          default: Draft
+        instructions:
+          type: string
+
+    RubricInput:
+      type: object
+      required:
+        - criterion_name
+        - max_marks
+      properties:
+        criterion_name:
+          type: string
+        max_marks:
+          type: integer
+        weightage:
+          type: integer
+        description:
+          type: string
+
+    SlotInput:
+      type: object
+      required:
+        - examination_id
+        - examiner_id
+        - slot_date
+        - start_time
+        - end_time
+      properties:
+        examination_id:
+          type: integer
+        examiner_id:
+          type: integer
+        slot_date:
+          type: string
+          format: date
+        start_time:
+          type: string
+          example: '10:00'
+        end_time:
+          type: string
+          example: '10:30'
+        max_capacity:
+          type: integer
+          default: 1
+        venue:
+          type: string
+          default: 'Online Meeting Link'

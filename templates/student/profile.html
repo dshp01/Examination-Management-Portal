@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h4 class="mb-0 fw-bold">
+                    <i class="bi bi-person-circle text-primary me-2"></i>Student Profile
+                </h4>
+                <small class="text-muted">Manage your personal and contact details</small>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-bold">Registered Email</label>
+                        <input type="email" class="form-control bg-light" id="email" value="{{ current_user.email }}" disabled>
+                        <div class="form-text">Email address is linked to your student identity and cannot be altered.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="roll_number" class="form-label fw-bold">Roll / Student ID</label>
+                        <input type="text" class="form-control bg-light" id="roll_number" value="{{ current_user.roll_number or 'Not provided' }}" disabled>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="name" class="form-label fw-bold">Full Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ current_user.name }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="department" class="form-label fw-bold">Program / Department</label>
+                        <input type="text" class="form-control" id="department" name="department" value="{{ current_user.department or '' }}" placeholder="e.g. BS Data Science & Applications">
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="phone" class="form-label fw-bold">Phone Number</label>
+                        <input type="tel" class="form-control" id="phone" name="phone" value="{{ current_user.phone or '' }}" placeholder="10-digit mobile number">
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4 fw-bold">
+                            <i class="bi bi-check-circle me-1"></i> Update Profile
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

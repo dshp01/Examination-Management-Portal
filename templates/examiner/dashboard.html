@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Examiner Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="h3 mb-0 fw-bold"><i class="bi bi-speedometer2 text-warning me-2"></i>Examiner Dashboard</h2>
+        <span class="text-muted">Welcome, <strong>{{ current_user.name }}</strong> ({{ current_user.department or 'Faculty' }})</span>
+    </div>
+    <div>
+        <a href="{{ url_for('examiner.slot_new') }}" class="btn btn-warning text-dark fw-bold">
+            <i class="bi bi-calendar-plus me-1"></i> Create Examination Slot
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-md-3">
+        <div class="card card-hover border-start border-primary border-4 p-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small text-uppercase fw-bold">Assigned Exams</span>
+                    <h3 class="fw-bold mb-0 text-primary">{{ available_exams|length }}</h3>
+                </div>
+                <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-journal-check"></i></div>
+            </div>
+            <small class="text-muted mt-2 d-block">Open for slot creation</small>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="card card-hover border-start border-info border-4 p-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small text-uppercase fw-bold">My Created Slots</span>
+                    <h3 class="fw-bold mb-0 text-info">{{ my_slots|length }}</h3>
+                </div>
+                <div class="stat-icon bg-info-subtle text-info"><i class="bi bi-clock-history"></i></div>
+            </div>
+            <a href="{{ url_for('examiner.slots') }}" class="small text-decoration-none mt-2 d-inline-block">View my slots &rarr;</a>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="card card-hover border-start border-success border-4 p-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small text-uppercase fw-bold">Booked Students</span>
+                    <h3 class="fw-bold mb-0 text-success">{{ booked_count }}</h3>
+                </div>
+                <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-people-fill"></i></div>
+            </div>
+            <a href="{{ url_for('examiner.booked_students') }}" class="small text-decoration-none mt-2 d-inline-block">View booked &rarr;</a>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="card card-hover border-start border-danger border-4 p-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small text-uppercase fw-bold">Pending Evaluations</span>
+                    <h3 class="fw-bold mb-0 text-danger">{{ pending_eval_count }}</h3>
+                </div>
+                <div class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-clipboard-check"></i></div>
+            </div>
+            <a href="{{ url_for('examiner.booked_students') }}" class="small text-decoration-none mt-2 d-inline-block">Evaluate now &rarr;</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-calendar-event text-primary me-2"></i>Examinations Open for Slot Creation</h5>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for exam in available_exams %}
+                <div class="list-group-item p-3">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="badge bg-light text-dark border me-1">{{ exam.course.code }}</span>
+                            <span class="fw-bold">{{ exam.name }}</span>
+                            <div class="text-muted small mt-1">
+                                <i class="bi bi-tag me-1"></i> {{ exam.exam_type }} &bull; Max Marks: <strong>{{ exam.maximum_marks }}</strong> &bull; Duration: {{ exam.duration_minutes }} min
+                            </div>
+                            <div class="text-muted small">
+                                <i class="bi bi-calendar3 me-1"></i> Slot Creation: {{ exam.slot_creation_start.strftime('%d %b') }} &ndash; {{ exam.slot_creation_end.strftime('%d %b %Y') }}
+                            </div>
+                        </div>
+                        {% if exam.is_slot_creation_allowed() %}
+                        <a href="{{ url_for('examiner.slot_new') }}" class="btn btn-sm btn-outline-warning text-dark fw-bold">
+                            <i class="bi bi-plus-circle"></i> Add Slot
+                        </a>
+                        {% else %}
+                        <span class="badge bg-secondary">Creation Closed</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% else %}
+                <div class="p-4 text-center text-muted">No examinations currently open for slot creation.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-person-lines-fill text-success me-2"></i>Recently Booked Students</h5>
+                <a href="{{ url_for('examiner.booked_students') }}" class="btn btn-sm btn-outline-success">View All</a>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for b in bookings[:5] %}
+                <div class="list-group-item p-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-bold">{{ b.student.name }} <small class="text-muted">({{ b.student.roll_number or 'No Roll No' }})</small></div>
+                        <small class="text-muted">
+                            {{ b.examination.name }} &bull;
+                            <i class="bi bi-calendar-event me-1"></i>{{ b.slot.slot_date.strftime('%d %b') }} at {{ b.slot.start_time.strftime('%H:%M') }}
+                        </small>
+                    </div>
+                    <div>
+                        {% if b.status == 'Completed' %}
+                            <span class="badge bg-primary">Evaluated ({{ b.evaluation.total_marks_obtained }}/{{ b.evaluation.maximum_marks }})</span>
+                        {% else %}
+                            <a href="{{ url_for('examiner.evaluate', booking_id=b.id) }}" class="btn btn-sm btn-success">
+                                <i class="bi bi-pencil-square"></i> Evaluate
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% else %}
+                <div class="p-4 text-center text-muted">No students have booked your slots yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

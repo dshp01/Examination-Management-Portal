@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}All Examination Slots{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="h3 mb-0 fw-bold"><i class="bi bi-clock-history text-primary me-2"></i>All Examination Slots</h2>
+        <span class="text-muted">Master view of examination slots across all examiners and courses</span>
+    </div>
+</div>
+
+<!-- Filters Card -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('admin.slots') }}" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <select class="form-select" name="exam_id">
+                    <option value="">All Examinations</option>
+                    {% for e in exams %}
+                    <option value="{{ e.id }}" {% if exam_filter == e.id %}selected{% endif %}>{{ e.course.code }} - {{ e.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-5">
+                <select class="form-select" name="examiner_id">
+                    <option value="">All Examiners</option>
+                    {% for ex in examiners %}
+                    <option value="{{ ex.id }}" {% if examiner_filter == ex.id %}selected{% endif %}>{{ ex.name }} ({{ ex.department or 'Faculty' }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary flex-grow-1"><i class="bi bi-funnel"></i> Filter</button>
+                {% if exam_filter or examiner_filter %}
+                <a href="{{ url_for('admin.slots') }}" class="btn btn-outline-secondary">Clear</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Slots Table -->
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Slot ID</th>
+                    <th>Examination</th>
+                    <th>Assigned Examiner</th>
+                    <th>Date &amp; Time</th>
+                    <th>Capacity</th>
+                    <th>Status</th>
+                    <th>Venue / Link</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for slot in slots %}
+                <tr>
+                    <td><code>#SLOT-{{ slot.id }}</code></td>
+                    <td>
+                        <span class="badge bg-light text-dark border">{{ slot.examination.course.code }}</span>
+                        <div class="fw-bold">{{ slot.examination.name }}</div>
+                    </td>
+                    <td>
+                        <div class="fw-bold text-secondary">{{ slot.examiner.name }}</div>
+                        <small class="text-muted">{{ slot.examiner.email }}</small>
+                    </td>
+                    <td>
+                        <div><i class="bi bi-calendar3 me-1 text-muted"></i><strong>{{ slot.slot_date.strftime('%d-%m-%Y') }}</strong></div>
+                        <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ slot.start_time.strftime('%H:%M') }} &ndash; {{ slot.end_time.strftime('%H:%M') }}</small>
+                    </td>
+                    <td>
+                        <span class="badge bg-light text-dark border">
+                            {{ slot.available_seats }} / {{ slot.max_capacity }} available
+                        </span>
+                    </td>
+                    <td>
+                        {% if slot.status == 'Available' %}
+                            <span class="badge bg-success">Available</span>
+                        {% elif slot.status == 'Full' %}
+                            <span class="badge bg-danger">Full</span>
+                        {% elif slot.status == 'Completed' %}
+                            <span class="badge bg-primary">Completed</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Cancelled</span>
+                        {% endif %}
+                    </td>
+                    <td><small class="text-muted">{{ slot.venue }}</small></td>
+                    <td class="text-end">
+                        <a href="{{ url_for('admin.slot_change_examiner', id=slot.id) }}" class="btn btn-sm btn-outline-warning" title="Change Assigned Examiner">
+                            <i class="bi bi-person-gear"></i> Reassign Examiner
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">No examination slots found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

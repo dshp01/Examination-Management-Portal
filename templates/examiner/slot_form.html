@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit Examination Slot' if slot else 'Create Examination Slot' }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h4 class="mb-0 fw-bold">
+                    <i class="bi bi-clock-history text-warning me-2"></i>
+                    {{ 'Edit Slot #' + slot.id|string if slot else 'Create New Examination Slot' }}
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                {% if not exams %}
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle me-1"></i>
+                    There are currently no examinations open for slot creation. Please check back when the Admin opens a slot creation period.
+                </div>
+                <a href="{{ url_for('examiner.slots') }}" class="btn btn-outline-secondary">&larr; Back to Slots</a>
+                {% else %}
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="examination_id" class="form-label fw-bold">Examination <span class="text-danger">*</span></label>
+                        {% if slot %}
+                        <input type="text" class="form-control" value="{{ slot.examination.name }} ({{ slot.examination.course.code }})" disabled>
+                        <input type="hidden" name="examination_id" value="{{ slot.examination_id }}">
+                        {% else %}
+                        <select class="form-select" id="examination_id" name="examination_id" required>
+                            <option value="" disabled selected>Select examination...</option>
+                            {% for exam in exams %}
+                            <option value="{{ exam.id }}">
+                                {{ exam.course.code }} &ndash; {{ exam.name }} ({{ exam.exam_type }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="slot_date" class="form-label fw-bold">Date <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="slot_date" name="slot_date" value="{{ slot.slot_date.strftime('%Y-%m-%d') if slot else '' }}" required>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="start_time" class="form-label fw-bold">Start Time <span class="text-danger">*</span></label>
+                            <input type="time" class="form-control" id="start_time" name="start_time" value="{{ slot.start_time.strftime('%H:%M') if slot else '10:00' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="end_time" class="form-label fw-bold">End Time <span class="text-danger">*</span></label>
+                            <input type="time" class="form-control" id="end_time" name="end_time" value="{{ slot.end_time.strftime('%H:%M') if slot else '10:30' }}" required>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="max_capacity" class="form-label fw-bold">Student Capacity <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="max_capacity" name="max_capacity" value="{{ slot.max_capacity if slot else 1 }}" min="1" max="50" required>
+                            <div class="form-text">Max students who can book this slot.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="venue" class="form-label fw-bold">Venue / Online Link</label>
+                            <input type="text" class="form-control" id="venue" name="venue" value="{{ slot.venue if slot else 'Google Meet Room A' }}" placeholder="e.g. Google Meet / Room 204">
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{{ url_for('examiner.slots') }}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-warning text-dark px-4 fw-bold">
+                            <i class="bi bi-check-circle me-1"></i> {{ 'Save Changes' if slot else 'Create Slot' }}
+                        </button>
+                    </div>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

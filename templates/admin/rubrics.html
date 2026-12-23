@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Rubrics for {{ exam.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a href="{{ url_for('admin.exams') }}">Examinations</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ exam.name }}</li>
+            </ol>
+        </nav>
+        <h2 class="h3 mb-0 fw-bold"><i class="bi bi-list-check text-primary me-2"></i>Examination Rubrics</h2>
+        <span class="text-muted">Define structured evaluation criteria and scoring weights for <strong>{{ exam.name }}</strong> (Max: {{ exam.maximum_marks }} marks)</span>
+    </div>
+    <div>
+        <a href="{{ url_for('admin.rubric_new', id=exam.id) }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i> Add Rubric Criterion
+        </a>
+    </div>
+</div>
+
+<!-- Summary Card -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-start border-primary border-4 p-3 bg-white">
+            <span class="text-muted small text-uppercase fw-bold">Total Rubric Criteria</span>
+            <h4 class="fw-bold mb-0 text-primary">{{ rubrics|length }} criteria</h4>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm border-start border-success border-4 p-3 bg-white">
+            <span class="text-muted small text-uppercase fw-bold">Sum of Criterion Max Marks</span>
+            <h4 class="fw-bold mb-0 text-success">{{ total_rubric_marks }} / {{ exam.maximum_marks }}</h4>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm border-start border-info border-4 p-3 bg-white">
+            <span class="text-muted small text-uppercase fw-bold">Sum of Weightages</span>
+            <h4 class="fw-bold mb-0 text-info">{{ rubrics|sum(attribute='weightage') }}%</h4>
+        </div>
+    </div>
+</div>
+
+<!-- Rubrics Table -->
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th style="width: 50px;">#</th>
+                    <th>Criterion Name</th>
+                    <th>Description</th>
+                    <th style="width: 130px;">Max Marks</th>
+                    <th style="width: 120px;">Weightage</th>
+                    <th class="text-end" style="width: 120px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rubric in rubrics %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td class="fw-bold">{{ rubric.criterion_name }}</td>
+                    <td class="text-muted small">{{ rubric.description or '-' }}</td>
+                    <td>
+                        <span class="badge bg-primary-subtle text-primary border fs-6">{{ rubric.max_marks }} pts</span>
+                    </td>
+                    <td>
+                        <span class="badge bg-info-subtle text-info border">{{ rubric.weightage }}%</span>
+                    </td>
+                    <td class="text-end">
+                        <a href="{{ url_for('admin.rubric_edit', id=rubric.id) }}" class="btn btn-sm btn-outline-secondary me-1" title="Edit"><i class="bi bi-pencil"></i></a>
+                        <form action="{{ url_for('admin.rubric_delete', id=rubric.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete rubric criterion?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">No rubric criteria added yet. Examiners will need rubrics to evaluate students.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Examiner Registration{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center pt-3 pb-5">
+    <div class="col-md-7 col-lg-6">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white text-center py-3">
+                <h4 class="mb-0"><i class="bi bi-person-badge me-2 text-warning"></i>Examiner Self-Registration</h4>
+                <small class="text-light">Register as faculty to create examination slots and evaluate students</small>
+            </div>
+            <div class="card-body p-4">
+                <div class="alert alert-warning small mb-3">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                    <strong>Important Note:</strong> Examiner accounts require approval by the Portal Administrator before access is granted.
+                </div>
+
+                <form method="POST" action="{{ url_for('auth.register_examiner') }}">
+                    <div class="mb-3">
+                        <label for="name" class="form-label fw-bold">Full Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" name="name" placeholder="e.g. Dr. Ramesh Gupta" required autofocus>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label fw-bold">Email Address <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="faculty@institution.edu" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label fw-bold">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone" name="phone" placeholder="9876543210">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="department" class="form-label fw-bold">Department <span class="text-danger">*</span></label>
+                        <select class="form-select" id="department" name="department" required>
+                            <option value="" selected disabled>Select Department</option>
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="Data Science">Data Science</option>
+                            <option value="Artificial Intelligence">Artificial Intelligence</option>
+                            <option value="Application Development">Application Development</option>
+                            <option value="Mathematics & Statistics">Mathematics & Statistics</option>
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="password" class="form-label fw-bold">Password <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" id="password" name="password" placeholder="At least 6 characters" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="confirm_password" class="form-label fw-bold">Confirm Password <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" id="confirm_password" name="confirm_password" placeholder="Re-enter password" required>
+                        </div>
+                    </div>
+
+                    <div class="d-grid mt-2 mb-3">
+                        <button type="submit" class="btn btn-warning btn-lg text-dark fw-bold">
+                            <i class="bi bi-person-plus-fill me-1"></i> Submit Registration
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer bg-light text-center py-3">
+                <span class="text-muted">Already registered?</span>
+                <a href="{{ url_for('auth.login') }}" class="ms-1 fw-bold">Sign In here</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

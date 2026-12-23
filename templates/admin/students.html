@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Registered Students{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="h3 mb-0 fw-bold"><i class="bi bi-people text-primary me-2"></i>Registered Students</h2>
+        <span class="text-muted">Directory of students enrolled in the Examination Management Portal</span>
+    </div>
+</div>
+
+<!-- Search Bar -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('admin.students') }}" class="row g-2 align-items-center">
+            <div class="col-md-9">
+                <input type="text" class="form-control" name="search" value="{{ search }}" placeholder="Search by student name, roll number, email, or ID...">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary flex-grow-1"><i class="bi bi-search"></i> Search</button>
+                {% if search %}
+                <a href="{{ url_for('admin.students') }}" class="btn btn-outline-secondary">Clear</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Students Table -->
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Student ID</th>
+                    <th>Roll Number</th>
+                    <th>Student Name</th>
+                    <th>Email Address</th>
+                    <th>Program / Department</th>
+                    <th>Phone</th>
+                    <th>Total Bookings</th>
+                    <th>Registered On</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for st in students %}
+                <tr>
+                    <td><code>#STU-{{ st.id }}</code></td>
+                    <td class="fw-bold text-primary">{{ st.roll_number or '-' }}</td>
+                    <td class="fw-bold">{{ st.name }}</td>
+                    <td>{{ st.email }}</td>
+                    <td><span class="badge bg-light text-dark border">{{ st.department or 'General' }}</span></td>
+                    <td>{{ st.phone or '-' }}</td>
+                    <td><span class="badge bg-secondary-subtle text-secondary">{{ st.bookings|length }} booking(s)</span></td>
+                    <td class="text-muted small">{{ st.created_at.strftime('%d-%m-%Y') }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">No students found matching your search.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

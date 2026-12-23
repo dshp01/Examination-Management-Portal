@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Examiners Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="h3 mb-0 fw-bold"><i class="bi bi-person-badge text-primary me-2"></i>Examiners Management</h2>
+        <span class="text-muted">Review, approve, and manage faculty examiners who conduct examinations</span>
+    </div>
+</div>
+
+<!-- Status Filters -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body py-2">
+        <div class="nav nav-pills">
+            <a class="nav-link {% if not status_filter %}active{% endif %}" href="{{ url_for('admin.examiners') }}">All Examiners</a>
+            <a class="nav-link {% if status_filter == 'pending' %}active{% endif %}" href="{{ url_for('admin.examiners', status='pending') }}">
+                Pending Approval
+            </a>
+            <a class="nav-link {% if status_filter == 'approved' %}active{% endif %}" href="{{ url_for('admin.examiners', status='approved') }}">Approved</a>
+            <a class="nav-link {% if status_filter == 'rejected' %}active{% endif %}" href="{{ url_for('admin.examiners', status='rejected') }}">Rejected</a>
+            <a class="nav-link {% if status_filter == 'deactivated' %}active{% endif %}" href="{{ url_for('admin.examiners', status='deactivated') }}">Deactivated</a>
+        </div>
+    </div>
+</div>
+
+<!-- Examiners Table -->
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Examiner ID</th>
+                    <th>Name &amp; Email</th>
+                    <th>Department</th>
+                    <th>Phone</th>
+                    <th>Slots Created</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ex in examiners %}
+                <tr>
+                    <td><code>#EX-{{ ex.id }}</code></td>
+                    <td>
+                        <div class="fw-bold">{{ ex.name }}</div>
+                        <small class="text-muted">{{ ex.email }}</small>
+                    </td>
+                    <td><span class="badge bg-light text-dark border">{{ ex.department or 'General' }}</span></td>
+                    <td>{{ ex.phone or '-' }}</td>
+                    <td><span class="badge bg-secondary-subtle text-secondary">{{ ex.slots_created|length }} slot(s)</span></td>
+                    <td>
+                        {% if ex.status == 'approved' %}
+                            <span class="badge bg-success">Approved</span>
+                        {% elif ex.status == 'pending' %}
+                            <span class="badge bg-warning text-dark">Pending Approval</span>
+                        {% elif ex.status == 'deactivated' %}
+                            <span class="badge bg-secondary">Deactivated</span>
+                        {% else %}
+                            <span class="badge bg-danger">Rejected</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        {% if ex.status == 'pending' %}
+                            <form action="{{ url_for('admin.examiner_set_status', id=ex.id, status='approved') }}" method="POST" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-success me-1"><i class="bi bi-check-lg"></i> Approve</button>
+                            </form>
+                            <form action="{{ url_for('admin.examiner_set_status', id=ex.id, status='rejected') }}" method="POST" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i> Reject</button>
+                            </form>
+                        {% elif ex.status == 'approved' %}
+                            <form action="{{ url_for('admin.examiner_set_status', id=ex.id, status='deactivated') }}" method="POST" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary" onclick="return confirm('Deactivate examiner account?');"><i class="bi bi-pause-circle"></i> Deactivate</button>
+                            </form>
+                        {% else %}
+                            <form action="{{ url_for('admin.examiner_set_status', id=ex.id, status='approved') }}" method="POST" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-success"><i class="bi bi-arrow-counterclockwise"></i> Re-approve</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">No examiners found for this category.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

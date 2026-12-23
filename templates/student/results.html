@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Examination Results{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="h3 mb-0 fw-bold"><i class="bi bi-award text-warning me-2"></i>Published Examination Results</h2>
+        <span class="text-muted">Review marks awarded, rubric breakdown, and examiner feedback for completed examinations</span>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for eval in evaluations %}
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100 border-start border-success border-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="badge bg-light text-dark border me-1">{{ eval.examination.course.code }}</span>
+                    <span class="fw-bold">{{ eval.examination.name }}</span>
+                </div>
+                <span class="badge bg-success-subtle text-success border">Graded</span>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <small class="text-muted d-block">Evaluated By</small>
+                        <span class="fw-bold">{{ eval.examiner.name }}</span>
+                        <small class="text-muted">({{ eval.evaluated_at.strftime('%d-%m-%Y') }})</small>
+                    </div>
+                    <div class="text-end">
+                        <small class="text-muted d-block">Total Score</small>
+                        <span class="display-6 fw-bold text-success">{{ eval.total_marks_obtained }}</span>
+                        <span class="text-muted fs-5">/ {{ eval.maximum_marks }}</span>
+                        <div class="badge bg-primary text-white d-block mt-1">{{ eval.percentage }}%</div>
+                    </div>
+                </div>
+
+                <div class="bg-light p-3 rounded mb-3">
+                    <h6 class="fw-bold small text-muted text-uppercase mb-1"><i class="bi bi-chat-left-text me-1"></i> Examiner Remarks:</h6>
+                    <p class="mb-0 small text-dark fst-italic">"{{ eval.remarks or 'No general remarks provided.' }}"</p>
+                </div>
+
+                <h6 class="fw-bold small text-muted text-uppercase mb-2"><i class="bi bi-list-check me-1"></i> Rubric Breakdown:</h6>
+                <ul class="list-group list-group-flush small mb-3">
+                    {% for score in eval.rubric_scores %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                        <span>{{ score.rubric.criterion_name }}</span>
+                        <span class="badge bg-secondary-subtle text-secondary border">{{ score.marks_obtained }} / {{ score.rubric.max_marks }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+
+                <a href="{{ url_for('student.scorecard', evaluation_id=eval.id) }}" class="btn btn-outline-primary w-100 fw-bold">
+                    <i class="bi bi-file-earmark-text me-1"></i> View Full Printable Scorecard
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="card shadow-sm p-5 text-center text-muted">
+            <i class="bi bi-award fs-1 mb-2 text-secondary"></i>
+            <h5>No published results yet</h5>
+            <p>Once your examiners complete the evaluations, your detailed scorecards will appear here.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
